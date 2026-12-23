@@ -1,0 +1,19 @@
+[
+  {
+    "id": "party-playbox",
+    "name": "Party Playbox",
+    "platform": "Android",
+    "tagline": "A box of party games to play on one phone with friends.",
+    "description": "Pass the phone round the room for bluffing games like Classic Impostor and Mafia, guessing games like Tilt It and Who Am I?, and get-to-know games like Truth or Dare. There's also a wheel, dice, a coin and other utilities for settling things.",
+    "points": [
+      "Only one of you needs the app, and nobody signs up for anything.",
+      "Every game opens for everyone. A plan unlocks every category in every game.",
+      "No ads, no accounts and no tracking."
+    ],
+    "website": "/party-playbox-legal/",
+    "privacy": "/party-playbox-legal/privacy.html",
+    "terms": "/party-playbox-legal/terms.html",
+    "image": "images/party-playbox.png",
+    "colour": "#FF7A59"
+  }
+]
