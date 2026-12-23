@@ -1,0 +1,133 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+
+  /* ---------- Light and dark ---------- */
+  const modeBtn = $('mode-btn');
+  const setMode = (mode) => {
+    root.dataset.mode = mode;
+    modeBtn.setAttribute('aria-label', `Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`);
+  };
+  setMode(root.dataset.mode);
+  modeBtn.addEventListener('click', () => {
+    setMode(root.dataset.mode === 'dark' ? 'light' : 'dark');
+    try { localStorage.setItem('apps-mode', root.dataset.mode); } catch {}
+  });
+
+  /* ---------- Tooltips for icon-only buttons: data-tip's text, or else the button's label ---------- */
+  const tip = $('tip');
+  const anchors = CSS.supports('anchor-name: --a');
+  let tipFor = null;
+  const tipText = (el) => el.dataset.tip || el.getAttribute('aria-label');
+  const hideTip = () => tip.classList.remove('is-on');
+  const showTip = (el) => {
+    if (tipFor) tipFor.style.anchorName = '';
+    tipFor = el;
+    tip.textContent = tipText(el);
+    if (anchors) el.style.anchorName = '--tip';
+    else {
+      const r = el.getBoundingClientRect();
+      tip.style.left = `${Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`;
+      tip.style.top = `${r.bottom + tip.offsetHeight + 16 > innerHeight ? r.top - tip.offsetHeight - 16 : r.bottom}px`;
+    }
+    tip.classList.add('is-on');
+  };
+  const tipped = (e) => e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', (e) => { const el = tipped(e); if (el && e.pointerType !== 'touch') showTip(el); });
+  document.addEventListener('pointerout', (e) => { const el = tipped(e); if (el && !el.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener('focusin', (e) => { const el = tipped(e); if (el && el.matches(':focus-visible')) showTip(el); else hideTip(); });
+  document.addEventListener('focusout', hideTip);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+  // A press can change what the button says next, or leave it with nowhere to go
+  document.addEventListener('click', () => requestAnimationFrame(() => { if (!tipFor) return; if (tipFor.disabled) hideTip(); else if (tip.classList.contains('is-on')) tip.textContent = tipText(tipFor); }));
+
+  /* ---------- App cards: one copy of the #app-card template for each app in data/apps.json, in that order.
+     Any detail an app leaves out is left off its card. ---------- */
+  const card = (app) => {
+    const el = $('app-card').content.firstElementChild.cloneNode(true);
+    el.id = app.id;
+    el.style.setProperty('--art', app.colour);
+    el.querySelectorAll('[data-text]').forEach((n) => { app[n.dataset.text] ? (n.textContent = app[n.dataset.text]) : n.remove(); });
+    el.querySelectorAll('[data-link]').forEach((a) => { app[a.dataset.link] ? (a.href = app[a.dataset.link]) : a.remove(); });
+    el.querySelectorAll('.slide__legal a').forEach((a) => a.setAttribute('aria-label', `${app.name} ${a.textContent}`));
+    const points = el.querySelector('.ticks');
+    (app.points || []).forEach((point) => {
+      const li = document.createElement('li');
+      li.textContent = point;
+      points.append(li);
+    });
+    if (!points.children.length) points.remove();
+    el.querySelector('img').src = app.image;
+    return el;
+  };
+
+  fetch('data/apps.json')
+    .then((res) => { if (!res.ok) throw new Error(`apps.json: ${res.status}`); return res.json(); })
+    .then((apps) => {
+      $('track').replaceChildren(...apps.map(card));
+      $('slider').hidden = false;
+      slider();
+    })
+    .catch((error) => { console.error(error); $('slider').hidden = true; $('notice').hidden = false; });
+
+  /* ---------- Moving between cards: swipe (native scrolling), buttons, dots and arrow keys. Everything here is
+     counted from the cards, and the controls stay hidden while there is only one. ---------- */
+  function slider() {
+    const track = $('track'), prev = $('prev'), next = $('next'), dots = $('dots');
+    const slides = [...track.children];
+    const titles = slides.map((s) => s.querySelector('h2').textContent);
+    slides.forEach((s, i) => {
+      s.setAttribute('aria-roledescription', 'slide');
+      s.setAttribute('aria-label', `${titles[i]}, ${i + 1} of ${slides.length}`);
+    });
+    if (slides.length < 2) { track.removeAttribute('tabindex'); return; }
+
+    $('controls').hidden = false;
+    track.setAttribute('aria-label', 'Apps: use the arrow keys or the buttons to move between them');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const left = (s) => s.offsetLeft - slides[0].offsetLeft;
+    const dotEls = titles.map((title, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'slider__dot';
+      dot.dataset.tip = title;
+      dot.setAttribute('aria-label', title);
+      dot.addEventListener('click', () => show(i));
+      dots.append(dot);
+      return dot;
+    });
+
+    let target = null; // the card a button or key asked for, so quick presses keep counting while the track still scrolls
+    let shown = 0; // kept so a resize stays on the same card
+    const at = () => slides.reduce((best, s, i) => (Math.abs(left(s) - track.scrollLeft) < Math.abs(left(slides[best]) - track.scrollLeft) ? i : best), 0);
+    const aim = (btn, word, i) => {
+      btn.disabled = !slides[i];
+      btn.dataset.tip = titles[i] || ''; // the tooltip is the app it leads to; the label keeps the direction too
+      btn.setAttribute('aria-label', titles[i] ? `${word} app: ${titles[i]}` : `${word} app`);
+    };
+    const sync = () => {
+      shown = target ?? at();
+      if (target !== null && at() === target) target = null;
+      dotEls.forEach((d, i) => (i === shown ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      aim(prev, 'Previous', shown - 1);
+      aim(next, 'Next', shown + 1);
+    };
+    const show = (i) => {
+      target = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: left(slides[target]), behavior: calm.matches ? 'auto' : 'smooth' });
+      sync();
+    };
+    prev.addEventListener('click', () => show(shown - 1));
+    next.addEventListener('click', () => show(shown + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      show(shown + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    track.addEventListener('pointerdown', () => { target = null; }, { passive: true }); // a swipe takes over from a pending button target
+    track.addEventListener('scrollend', () => { target = null; sync(); });
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    addEventListener('resize', () => { track.scrollTo({ left: left(slides[shown]), behavior: 'instant' }); sync(); });
+    sync();
+  }
+})();
