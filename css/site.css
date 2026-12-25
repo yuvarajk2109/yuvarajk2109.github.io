@@ -97,6 +97,8 @@ p, li { text-wrap: pretty; }
   transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 .btn:hover { background-color: var(--color-surface-hover); }
+button.btn { font-family: inherit; font-size: inherit; }
+.btn:disabled, .btn:disabled:hover { background-color: var(--color-surface); opacity: 0.75; cursor: default; }
 .btn--primary { border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-on-accent); }
 .btn--primary:hover { border-color: var(--color-accent-hover); background-color: var(--color-accent-hover); }
 .btn__arrow { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--duration-fast) var(--ease-out); }
@@ -170,7 +172,7 @@ p, li { text-wrap: pretty; }
 .slide__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-top: var(--space-3); }
 .slide__legal { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; font-size: var(--text-sm); }
 .slide__art { position: relative; display: grid; place-items: center; margin: 0; background-color: var(--art); clip-path: ellipse(100% 72% at 100% 50%); }
-.slide__art img { display: block; width: min(78%, 440px); height: auto; }
+.slide__art img { display: block; width: min(74%, 420px); height: auto; }
 .slide__art img.img-loaded { animation: fade var(--duration-slow) var(--ease-out); }
 /* The art's background is the app's own colour, so the spinner on it is black or white, whichever shows */
 .slide__art { --spinner-color: #111111; }
@@ -178,8 +180,8 @@ p, li { text-wrap: pretty; }
 .slide__art .spinner { position: absolute; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; }
 @media (max-width: 899px) {
   .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; }
-  .slide__art { order: -1; grid-template-rows: 100%; height: clamp(200px, 52vw, 320px); clip-path: ellipse(72% 100% at 50% 0%); }
-  .slide__art img { width: auto; height: 88%; }
+  .slide__art { order: -1; grid-template-rows: 100%; height: clamp(220px, 52vw, 320px); clip-path: ellipse(72% 100% at 50% 0%); }
+  .slide__art img { width: auto; height: 84%; }
   .slide__body { align-content: start; padding: var(--space-5); }
 }
 
