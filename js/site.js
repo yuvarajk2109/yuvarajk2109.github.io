@@ -1,17 +1,24 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Light and dark ---------- */
   const modeBtn = $('mode-btn');
   const setMode = (mode) => {
     root.dataset.mode = mode;
+    // Phones tint the browser's own bar to match the page
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--color-bg').trim();
     modeBtn.setAttribute('aria-label', `Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`);
   };
   setMode(root.dataset.mode);
   modeBtn.addEventListener('click', () => {
-    setMode(root.dataset.mode === 'dark' ? 'light' : 'dark');
-    try { localStorage.setItem('apps-mode', root.dataset.mode); } catch {}
+    const mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('apps-mode', mode); } catch {}
+    const fades = document.startViewTransition && !calm.matches && document.visibilityState === 'visible';
+    if (!fades) { setMode(mode); return; }
+    const fade = document.startViewTransition(() => setMode(mode));
+    [fade.ready, fade.finished].forEach((p) => p.catch(() => {})); // a quick second press skips the first fade
   });
 
   /* ---------- Tooltips for icon-only buttons: data-tip's text, or else the button's label ---------- */
@@ -84,7 +91,6 @@
 
     $('controls').hidden = false;
     track.setAttribute('aria-label', 'Apps: use the arrow keys or the buttons to move between them');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const left = (s) => s.offsetLeft - slides[0].offsetLeft;
     const dotEls = titles.map((title, i) => {
       const dot = document.createElement('button');

@@ -6,6 +6,7 @@
 <title>Apps, Yuvaraj Karunakaran</title>
 <meta name="description" content="The apps made by Yuvaraj Karunakaran: what each one is about, with its website, privacy policy and terms.">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121211">
 <link rel="canonical" href="https://yuvarajk2109.github.io/">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="preload" href="data/apps.json" as="fetch" crossorigin>
@@ -25,7 +26,7 @@
 <body>
 
 <div class="topbar-band"><header class="topbar__card wrap">
-  <a class="brand" href="https://yuvarajk.com/" aria-label="Yuvaraj K, main website"><img class="brand__photo" src="images/avatar.jpg" width="44" height="44" alt=""><span class="brand__name">Yuvaraj K</span></a>
+  <a class="brand" href="https://yuvarajk.com/" aria-label="Yuvaraj K, main website"><span class="brand__photo"><img src="images/avatar.jpg" width="44" height="44" alt=""></span><span class="brand__name">Yuvaraj K</span></a>
   <button class="icon-btn" type="button" id="mode-btn" data-tip aria-label="Switch to light mode">
     <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -41,9 +42,9 @@
   <div class="slider" id="slider" hidden>
     <div class="slider__track" id="track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Apps"></div>
     <div class="slider__controls" id="controls" hidden>
-      <button class="icon-btn" type="button" id="prev" data-tip aria-label="Previous app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="icon-btn" type="button" id="prev" data-tip aria-label="Previous app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="slider__dots" id="dots" role="group" aria-label="Choose an app"></div>
-      <button class="icon-btn" type="button" id="next" data-tip aria-label="Next app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="icon-btn" type="button" id="next" data-tip aria-label="Next app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </main>
