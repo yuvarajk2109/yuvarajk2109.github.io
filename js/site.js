@@ -51,7 +51,8 @@
   /* ---------- App cards: one copy of the #app-card template for each app in data/apps.json, in that order.
      Any detail an app leaves out is left off its card. ---------- */
   const card = (app) => {
-    const el = $('app-card').content.firstElementChild.cloneNode(true);
+    // Imported rather than cloned: a template's own copies don't load their pictures, so they'd look finished
+    const el = document.importNode($('app-card').content.firstElementChild, true);
     el.id = app.id;
     el.style.setProperty('--art', app.colour);
     el.querySelectorAll('[data-text]').forEach((n) => { app[n.dataset.text] ? (n.textContent = app[n.dataset.text]) : n.remove(); });
@@ -64,7 +65,16 @@
       points.append(li);
     });
     if (!points.children.length) points.remove();
-    el.querySelector('img').src = app.image;
+    const img = el.querySelector('img');
+    img.src = app.image;
+    if (!img.complete) {
+      const spinner = $('loading').querySelector('.spinner').cloneNode(true);
+      spinner.removeAttribute('role');
+      spinner.setAttribute('aria-hidden', 'true');
+      img.after(spinner);
+      img.addEventListener('load', () => { spinner.remove(); img.classList.add('img-loaded'); }, { once: true });
+      img.addEventListener('error', () => spinner.remove(), { once: true });
+    }
     return el;
   };
 
@@ -72,10 +82,11 @@
     .then((res) => { if (!res.ok) throw new Error(`apps.json: ${res.status}`); return res.json(); })
     .then((apps) => {
       $('track').replaceChildren(...apps.map(card));
+      $('loading').hidden = true;
       $('slider').hidden = false;
       slider();
     })
-    .catch((error) => { console.error(error); $('slider').hidden = true; $('notice').hidden = false; });
+    .catch((error) => { console.error(error); $('loading').hidden = $('slider').hidden = true; $('notice').hidden = false; });
 
   /* ---------- Moving between cards: swipe (native scrolling), buttons, dots and arrow keys. Everything here is
      counted from the cards, and the controls stay hidden while there is only one. ---------- */

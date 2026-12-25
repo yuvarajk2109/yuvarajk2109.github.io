@@ -138,6 +138,20 @@ p, li { text-wrap: pretty; }
   .footer__card p:last-child { justify-self: end; }
 }
 
+/* ---------- Loading spinner: three dots bouncing in turn. It fades in after a moment, so a quick load shows nothing.
+   It's drawn in the accent; a box whose background is too close to the accent sets --spinner-color. ---------- */
+.spinner { --spinner-size: 2rem; position: relative; display: inline-block; flex: none; width: var(--spinner-size); aspect-ratio: 1; color: var(--spinner-color, var(--color-accent)); vertical-align: middle; animation: fade var(--duration-base) var(--ease-out) 150ms both; }
+.spinner--lg { --spinner-size: 3.5rem; }
+.spinner .part { position: absolute; top: 39%; width: 22%; height: 22%; border-radius: 50%; background-color: currentColor; animation: spinner-bounce 0.9s ease-in-out infinite; }
+.spinner .part:nth-child(1) { left: 6%; }
+.spinner .part:nth-child(2) { left: 39%; animation-delay: 0.15s; }
+.spinner .part:nth-child(3) { left: 72%; animation-delay: 0.3s; }
+@keyframes spinner-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-110%); opacity: 1; }
+}
+.page-loading { display: grid; place-items: center; min-height: 50vh; }
+
 /* ---------- Page and slider ---------- */
 .page { flex: 1; display: grid; padding-block: var(--space-6); }
 @media (min-width: 900px) { .page { padding-block: var(--space-7); } }
@@ -155,8 +169,13 @@ p, li { text-wrap: pretty; }
 .slide__body { display: grid; align-content: center; gap: var(--space-4); padding: var(--space-7); }
 .slide__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-top: var(--space-3); }
 .slide__legal { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; font-size: var(--text-sm); }
-.slide__art { display: grid; place-items: center; margin: 0; background-color: var(--art); clip-path: ellipse(100% 72% at 100% 50%); }
+.slide__art { position: relative; display: grid; place-items: center; margin: 0; background-color: var(--art); clip-path: ellipse(100% 72% at 100% 50%); }
 .slide__art img { display: block; width: min(78%, 440px); height: auto; }
+.slide__art img.img-loaded { animation: fade var(--duration-slow) var(--ease-out); }
+/* The art's background is the app's own colour, so the spinner on it is black or white, whichever shows */
+.slide__art { --spinner-color: #111111; }
+@supports (color: contrast-color(red)) { .slide__art { --spinner-color: contrast-color(var(--art)); } }
+.slide__art .spinner { position: absolute; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; }
 @media (max-width: 899px) {
   .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; }
   .slide__art { order: -1; grid-template-rows: 100%; height: clamp(200px, 52vw, 320px); clip-path: ellipse(72% 100% at 50% 0%); }
@@ -183,4 +202,7 @@ p, li { text-wrap: pretty; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  .spinner .part { animation: none; }
+  .spinner .part:nth-child(2) { opacity: 0.7; }
+  .spinner .part:nth-child(3) { opacity: 0.45; }
 }
