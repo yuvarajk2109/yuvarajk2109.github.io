@@ -1,4 +1,4 @@
-# Yuvaraj Karunakaran's Apps
+# Applications and Games
 
 The apps I've made, all in one place: https://yuvarajk2109.github.io/
 
@@ -12,7 +12,7 @@ Pass the phone round the room for bluffing games like Classic Impostor and Mafia
 - Every game opens for everyone. A plan unlocks every category in every game.
 - No ads, no accounts and no tracking.
 
-[Website](https://yuvarajk2109.github.io/party-playbox-legal/) · [Privacy Policy](https://yuvarajk2109.github.io/party-playbox-legal/privacy.html) · [Terms and Conditions](https://yuvarajk2109.github.io/party-playbox-legal/terms.html)
+[Website](https://yuvarajk2109.github.io/party-playbox/) · [Privacy Policy](https://yuvarajk2109.github.io/party-playbox/privacy.html) · [Terms and Conditions](https://yuvarajk2109.github.io/party-playbox/terms.html)
 
 ## About Me
 
