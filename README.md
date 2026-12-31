@@ -13,7 +13,7 @@ Pass the phone round the room for bluffing games like Classic Impostor and Mafia
 - Pay once to unlock everything.
 - No ads, no accounts and no tracking.
 
-[Website](https://yuvarajk2109.github.io/party-playbox/) · [Privacy Policy](https://yuvarajk2109.github.io/party-playbox/privacy.html) · [Terms and Conditions](https://yuvarajk2109.github.io/party-playbox/terms.html)
+[Google Play](https://play.google.com/store/apps/details?id=com.yuvarajk.playbox) · [Website](https://yuvarajk2109.github.io/party-playbox/) · [Privacy Policy](https://yuvarajk2109.github.io/party-playbox/privacy.html) · [Terms and Conditions](https://yuvarajk2109.github.io/party-playbox/terms.html)
 
 ## About Me
 
